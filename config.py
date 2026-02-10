@@ -2,10 +2,6 @@
 配置文件 - 集中管理所有超参数和路径
 """
 import os
-from dataclasses import dataclass
-
-
-@dataclass
 class Config:
     # 数据路径
     DATA_ROOT = "./data"
@@ -43,7 +39,7 @@ class Config:
     # 早停策略
     PATIENCE = 10  # 验证损失不改善的轮数
     
-    def __post_init__(self):
+    def __init__(self):
         # 创建必要的目录
         os.makedirs(self.CHECKPOINT_DIR, exist_ok=True)
         os.makedirs(self.LOG_DIR, exist_ok=True)
