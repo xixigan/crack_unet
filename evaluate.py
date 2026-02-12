@@ -12,7 +12,7 @@ from tqdm import tqdm
 
 from config import cfg
 from models.unet import UNet
-from dataset.crack_dataset import CrackDataset
+from dataset import CrackDataset
 from utils.metrics import SegmentationMetrics
 
 

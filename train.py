@@ -14,7 +14,7 @@ from torch.utils.tensorboard import SummaryWriter
 
 from config import cfg
 from models.unet import UNet
-from dataset.crack_dataset import get_data_loaders
+from dataset import get_data_loaders
 from utils.metrics import SegmentationMetrics, CombinedLoss
 
 
