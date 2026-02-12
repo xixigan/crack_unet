@@ -1,135 +1,185 @@
 # Crack Detection using U-Net
 
-This project implements a deep learning-based crack detection system using U-Net architecture for semantic segmentation. The model is designed to identify and segment cracks in images, which is particularly useful for infrastructure inspection and maintenance applications.
+<div align="center">
+
+[![Python](https://img.shields.io/badge/Python-3.7%2B-blue)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-%3E%3D1.9-orange)](https://pytorch.org/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+**Advanced Crack Detection System using U-Net Architecture for Semantic Segmentation**
+
+</div>
+
+## Overview
+
+This project implements an advanced crack detection system using U-Net architecture for semantic segmentation. The model accurately identifies and segments cracks in images, making it particularly valuable for infrastructure inspection, quality control, and structural health monitoring applications.
 
 ## Features
 
-- U-Net architecture for accurate crack segmentation
-- Data augmentation techniques specifically tailored for crack detection
-- Support for both standard U-Net and attention-gated U-Net variants
-- Comprehensive training and evaluation pipeline
-- TensorBoard integration for monitoring training progress
-- Preprocessing with bilateral filtering for enhanced edge detection
+- **U-Net Architecture**: Implements standard U-Net with skip connections for precise segmentation
+- **Attention U-Net**: Optional attention-gated variant for improved crack localization
+- **Comprehensive Pipeline**: Complete workflow from data preparation to model evaluation
+- **Data Augmentation**: Advanced augmentation techniques tailored for crack detection
+- **Multi-metric Evaluation**: IoU, Dice, precision, recall, and F1-score metrics
+- **Visualization Tools**: Integrated prediction visualization and result analysis
+- **Configurable Parameters**: Easy-to-modify hyperparameters and model configurations
 
 ## Architecture
 
-The model uses a U-Net architecture with:
-- Encoder-decoder structure with skip connections
-- Double convolution blocks at each level
+The model utilizes a U-Net architecture featuring:
+- Symmetric encoder-decoder structure with skip connections
+- Double convolution blocks at each resolution level
 - Bilinear upsampling for smooth reconstruction
-- Configurable input channels and number of classes
-
-For improved attention to crack regions, an optional attention gate mechanism is implemented.
+- Configurable input channels and output classes
+- Optional attention gates for enhanced feature selection
 
 ## Project Structure
 
 ```
 crack_unet/
 ├── config.py              # Configuration file with hyperparameters
-├── train.py               # Training script
-├── predict.py             # Inference script
-├── evaluate.py            # Evaluation script
+├── train.py               # Training script with validation loop
+├── predict.py             # Inference script for single image prediction
+├── evaluate.py            # Evaluation script with metric computation
 ├── split_dataset.py       # Dataset splitting utility
+├── dataset.py             # Dataset class with augmentations
 ├── models/
-│   └── unet.py           # U-Net implementation
-├── dataset/
-│   └── crack_dataset.py  # Dataset class with augmentations
+│   └── unet.py           # U-Net implementation (standard + attention variants)
 ├── utils/
-│   ├── metrics.py        # Evaluation metrics
-│   └── helpers.py        # Helper functions
+│   ├── metrics.py        # Evaluation metrics implementation
+│   └── helpers.py        # Utility functions
 ├── data/                  # Directory for training data
-├── checkpoints/           # Model checkpoints
+├── checkpoints/           # Trained model checkpoints
 ├── logs/                  # TensorBoard logs
-└── predictions/          # Prediction outputs
+├── predictions/           # Prediction outputs
+├── evaluate/              # Evaluation results and metrics
+└── requirements.txt       # Project dependencies
 ```
 
 ## Installation
 
-1. Clone the repository
-2. Install the required packages (see requirements.txt)
-3. Prepare your dataset in the `data/` directory with subdirectories:
-   - `data/images/` - Contains input images
-   - `data/masks/` - Contains corresponding binary mask images
+### Prerequisites
+
+- Python 3.7 or higher
+- CUDA-compatible GPU (recommended for training)
+
+### Setup
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd crack_unet
+```
+
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+3. Prepare your dataset in the `data/` directory:
+```
+data/
+├── images/    # Original images (.jpg, .png)
+└── masks/     # Binary mask images (.jpg, .png)
+```
 
 ## Usage
 
-### 1. Prepare Data
-Place your images and corresponding masks in the appropriate directories:
-- Images: `./data/images/`
-- Masks: `./data/masks/`
+### 1. Dataset Preparation
 
-### 2. Split Dataset
+Split your dataset into train/validation/test sets:
 ```bash
 python split_dataset.py
 ```
 
-### 3. Train Model
+### 2. Training
+
+Start training the model:
 ```bash
 python train.py
 ```
 
-### 4. Evaluate Model
+Training parameters can be adjusted in `config.py`.
+
+### 3. Evaluation
+
+Evaluate the trained model on test set:
 ```bash
 python evaluate.py --model_path ./checkpoints/best_model.pth
 ```
 
-### 5. Make Predictions
+### 4. Prediction
+
+Perform inference on a single image:
 ```bash
 python predict.py --model_path ./checkpoints/best_model.pth --input_image path/to/image.jpg
 ```
 
 ## Configuration
 
-All hyperparameters and paths are configured in `config.py`:
-- Image dimensions (default: 512x512)
-- Batch size (default: 4)
-- Learning rate (default: 1e-4)
-- Number of epochs (default: 100)
-- Data paths
+Key parameters can be adjusted in `config.py`:
+
+- `IMAGE_HEIGHT`, `IMAGE_WIDTH`: Input image dimensions (default: 512x512)
+- `BATCH_SIZE`: Training batch size (default: 4)
+- `LEARNING_RATE`: Initial learning rate (default: 1e-4)
+- `NUM_EPOCHS`: Number of training epochs (default: 100)
+- `INPUT_CHANNELS`: Number of input channels (default: 3 for RGB)
+- `NUM_CLASSES`: Number of output classes (default: 1 for binary segmentation)
 
 ## Data Format
 
-- Input images should be in RGB format
-- Ground truth masks should be binary (0 for background, 255 for cracks)
-- Image and mask filenames should match (e.g., image001.jpg and mask001.png)
+- **Input Images**: RGB format, any size (will be resized during preprocessing)
+- **Ground Truth Masks**: Binary format (0 for background, 255 for cracks)
+- **File Naming**: Image and mask files should have matching names (e.g., `image001.jpg` and `mask001.jpg`)
 
-## Metrics
+## Model Variants
 
-The model is evaluated using:
-- Intersection over Union (IoU)
-- Dice coefficient
-- Pixel accuracy
-- Precision and recall
-- F1 score
+The project supports multiple U-Net architectures:
+- **Standard U-Net**: Basic U-Net with symmetric encoder-decoder
+- **Attention U-Net**: Enhanced with attention gates for better feature selection
 
-## Preprocessing
+## Evaluation Metrics
 
-Images undergo the following preprocessing:
-- Resizing to 512x512 (configurable)
-- Normalization to [0, 1]
-- Optional bilateral filtering for noise reduction
-- Data augmentation during training (flips, rotations, brightness adjustments)
+Models are evaluated using multiple metrics:
+- **IoU (Intersection over Union)**: Standard segmentation accuracy measure
+- **Dice Coefficient**: Similar to IoU but more robust to class imbalance
+- **Pixel Accuracy**: Overall pixel-level classification accuracy
+- **Precision & Recall**: Per-class performance measures
+- **F1-Score**: Harmonic mean of precision and recall
+
+## Results
+
+The system outputs:
+- Segmented crack masks overlaid on original images
+- Quantitative evaluation metrics in JSON format
+- Training progress visualization via TensorBoard
+- Prediction confidence maps
 
 ## Customization
 
 To adapt this model for your specific use case:
-1. Modify `config.py` to adjust hyperparameters
-2. Update data paths to point to your dataset
-3. Adjust the model architecture in `models/unet.py` if needed
-4. Modify data augmentation in `dataset/crack_dataset.py`
 
-## Results
+1. **Modify Configuration**: Adjust parameters in `config.py`
+2. **Update Model**: Modify architecture in `models/unet.py`
+3. **Custom Augmentation**: Adjust techniques in `dataset.py`
+4. **Evaluation Metrics**: Extend metrics in `utils/metrics.py`
 
-The model outputs:
-- Segmented crack masks
-- Evaluation metrics saved to JSON
-- Visualizations of predictions
-- Training logs for TensorBoard
+## Performance Tips
+
+- Use GPU acceleration for faster training and inference
+- Adjust batch size based on available GPU memory
+- Consider using mixed precision training for efficiency
+- Fine-tune learning rate based on your dataset characteristics
 
 ## Contributing
 
-Feel free to submit issues and enhancement requests. Pull requests are welcome for bug fixes and improvements.
+Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Acknowledgments
+
+- Inspired by the original U-Net paper by Ronneberger et al.
+- Built with PyTorch and the deep learning community's contributions
