@@ -46,8 +46,7 @@ crack_unet/
 ├── models/
 │   └── unet.py           # U-Net实现（标准+注意力变体）
 ├── utils/
-│   ├── metrics.py        # 评估指标实现
-│   └── helpers.py        # 实用函数
+│   └── metrics.py        # 评估指标实现
 ├── data/                  # 训练数据目录
 ├── checkpoints/           # 训练模型检查点
 ├── logs/                  # TensorBoard日志

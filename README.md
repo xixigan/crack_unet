@@ -46,8 +46,7 @@ crack_unet/
 ├── models/
 │   └── unet.py           # U-Net implementation (standard + attention variants)
 ├── utils/
-│   ├── metrics.py        # Evaluation metrics implementation
-│   └── helpers.py        # Utility functions
+│   └── metrics.py        # Evaluation metrics implementation
 ├── data/                  # Directory for training data
 ├── checkpoints/           # Trained model checkpoints
 ├── logs/                  # TensorBoard logs
